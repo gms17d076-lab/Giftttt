@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Миний хайрт нөхөрт</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --dark-color: #590d22;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #fff0f3 0%, #ffccd5 50%, #ff85a1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        h1 { font-size: 1.5rem; }
+
+        /* "Сонгох" болон "Холих" товчлуурууд */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background: var(--dark-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        /* КАРТУУДЫГ ХАЖУУ ТИЙШ ЭГНҮҮЛЭХ */
+        .game-container {
+            display: none; /* Эхлээд нууц */
+            display: flex; 
+            flex-direction: row; /* Хажуу тийш эгнэнэ */
+            flex-wrap: nowrap; /* Доошоо унахгүй */
+            overflow-x: auto; /* Багтахгүй бол хажуу тийш гүйнэ */
+            padding: 20px;
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+            justify-content: flex-start; /* Гар утсан дээр зүүнээс эхэлнэ */
+            scrollbar-width: none; /* Scrollbar нуух */
+        }
+        .game-container::-webkit-scrollbar { display: none; }
+
+        /* КАРТНЫ ХЭМЖЭЭГ ЖИЖИГСГЭВ */
+        .card {
+            flex: 0 0 auto; /* Өргөнөө алдахгүй байх */
+            width: 150px; 
+            height: 230px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Ар тал нэвт харагдахыг зогсооно */
+            -webkit-backface-visibility: hidden; /* Safari-д зориулав */
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .card-front {
+            background: linear-gradient(45deg, var(--primary-color), #ff758f);
+            border: 3px solid white;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-front::after {
+            content: "🎁";
+            font-size: 40px;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary-color);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 50%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 50%;
+        }
+
+        .card-back h3 { color: #2ecc71; font-size: 0.9rem; margin: 0; }
+        .card-back p { font-size: 0.8rem; margin: 5px 0; }
+
+        #note-section {
+            display: none;
+            max-width: 90%;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Сайн аав, сайн нөхөр! ❤️</h1>
+        <div class="btn-group">
+            <button id="startBtn" class="btn" onclick="showGame()">Сонгох</button>
+            <button id="shuffleBtn" class="btn" style="display:none;" onclick="shuffleCards()">Карт холих</button>
+        </div>
+    </div>
+
+    <div class="game-container" id="cardContainer" style="display: none;">
+        <div class="card" onclick="flipCard(this, 0)">
+            <div class="card-face card-front"></div>
+            <div class="card-back">
+                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=200" class="card-image">
+                <div class="card-content">
+                    <h3>Баяр хүргэе!</h3>
+                    <p>🎮 7 цаг PC тоглох</p>
+                </div>
+            </div>
+        </div>
+        <div class="card" onclick="flipCard(this, 1)">
+            <div class="card-face card-front"></div>
+            <div class="card-back">
+                <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=200" class="card-image">
+                <div class="card-content">
+                    <h3>Баяр хүргэе!</h3>
+                    <p>🧼 10 хоног гэрийн ажлаас чөлөөлөгдөх</p>
+                </div>
+            </div>
+        </div>
+        <div class="card" onclick="flipCard(this, 2)">
+            <div class="card-face card-front"></div>
+            <div class="card-back">
+                <img src="https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=200" class="card-image">
+                <div class="card-content">
+                    <h3>Баяр хүргэе!</h3>
+                    <p>🍻 Найзуудтайгаа пиво уух</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="note-section">
+        <p id="note-content" style="font-size: 0.9rem;"></p>
+    </div>
+
+    <script>
+        const notes = [
+            "Заасан хугацаанд тоглох ба хугацаа дуусахтай зэрэгцэн хаалганы гадаа ирсэн байх. Хүчинтэй хугацаа 7 хоног.",
+            "Нэмэлт бэлэг: +4 цаг PC тоглох эрх. Хүчинтэй хугацаа 3 хоног.",
+            "Зөвхөн пиво уух ба согтож агсан тавихгүй байх. 01:00 цаг гэхэд гэрийн хаалгаар орж ирэх."
+        ];
+
+        let canFlip = true;
+
+        function showGame() {
+            document.getElementById('cardContainer').style.display = 'flex';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('shuffleBtn').style.display = 'inline-block';
+            shuffleCards();
+        }
+
+        function shuffleCards() {
+            const container = document.getElementById('cardContainer');
+            const cards = Array.from(container.children);
+            
+            // Бүх картыг буцааж хаах
+            cards.forEach(card => card.classList.remove('is-flipped'));
+            document.getElementById('note-section').style.display = 'none';
+            canFlip = true;
+
+            // Санамсаргүй байдлаар холих
+            setTimeout(() => {
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    container.appendChild(cards[j]);
+                }
+            }, 300);
+        }
+
+        function flipCard(cardElement, index) {
+            if (!canFlip) return;
+            
+            cardElement.classList.add('is-flipped');
+            canFlip = false; 
+
+            setTimeout(() => {
+                document.getElementById('note-content').innerText = "📌 Санамж: " + notes[index];
+                document.getElementById('note-section').style.display = 'block';
+            }, 600);
+        }
+    </script>
+</body>
+</html>
